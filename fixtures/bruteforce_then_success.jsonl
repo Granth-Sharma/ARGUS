@@ -1,0 +1,6 @@
+{"offset_ms":1000,"sensor":"journal","host":"kali-lab","event_type":"auth_failure","source_ip":"203.0.113.13","username":"root","source_key":"bs-1","message":"Failed password for root from 203.0.113.13 port 40301 ssh2"}
+{"offset_ms":2000,"sensor":"journal","host":"kali-lab","event_type":"auth_failure","source_ip":"203.0.113.13","username":"admin","source_key":"bs-2","message":"Failed password for invalid user admin from 203.0.113.13 port 40302 ssh2"}
+{"offset_ms":3000,"sensor":"journal","host":"kali-lab","event_type":"auth_failure","source_ip":"203.0.113.13","username":"deploy","source_key":"bs-3","message":"Failed password for deploy from 203.0.113.13 port 40303 ssh2"}
+{"offset_ms":4000,"sensor":"journal","host":"kali-lab","event_type":"auth_failure","source_ip":"203.0.113.13","username":"root","source_key":"bs-4","message":"Failed password for root from 203.0.113.13 port 40304 ssh2"}
+{"offset_ms":5000,"sensor":"journal","host":"kali-lab","event_type":"auth_failure","source_ip":"203.0.113.13","username":"deploy","source_key":"bs-5","message":"Failed password for deploy from 203.0.113.13 port 40305 ssh2"}
+{"offset_ms":9000,"sensor":"journal","host":"kali-lab","event_type":"auth_success","source_ip":"203.0.113.13","username":"deploy","source_key":"bs-6","message":"Accepted password for deploy from 203.0.113.13 port 40306 ssh2"}

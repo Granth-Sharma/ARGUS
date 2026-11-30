@@ -1,0 +1,13 @@
+# ARGUS fictional service definition (inert demonstration data only)
+[Unit]
+Description=ARGUS Demo Application Service
+After=network.target
+
+[Service]
+Type=simple
+User=deploy-demo
+ExecStart=/usr/local/bin/demo-app --port 9000
+Restart=on-failure
+
+[Install]
+WantedBy=multi-user.target

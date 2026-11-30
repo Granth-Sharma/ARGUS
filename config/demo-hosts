@@ -1,0 +1,5 @@
+# ARGUS fictional hostname mappings (inert demonstration data only)
+127.0.0.1 localhost
+192.0.2.10 argus-decoy.example.invalid argus-decoy
+192.0.2.20 argus-client.example.invalid argus-client
+198.51.100.44 external-probe.example.invalid

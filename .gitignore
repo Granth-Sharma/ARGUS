@@ -1,0 +1,12 @@
+# Runtime and local state
+*.pid
+*.sock
+*.log
+*.db
+*.db-wal
+*.db-shm
+*.swp
+*.swo
+.argus-test-*
+argus-lab/
+/tmp/argus-*

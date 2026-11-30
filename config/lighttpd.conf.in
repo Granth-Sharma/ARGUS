@@ -1,0 +1,42 @@
+server.modules = (
+    "mod_cgi",
+    "mod_setenv",
+    "mod_rewrite"
+)
+
+server.document-root = "__WEB_ROOT__"
+server.bind = "127.0.0.1"
+server.port = __PORT__
+server.pid-file = "__PID_FILE__"
+server.errorlog = "__ERROR_LOG__"
+
+index-file.names = ( "index.html" )
+dir-listing.activate = "disable"
+
+mimetype.assign = (
+    ".html" => "text/html; charset=utf-8",
+    ".css"  => "text/css; charset=utf-8",
+    ".js"   => "application/javascript; charset=utf-8",
+    ".svg"  => "image/svg+xml"
+)
+
+setenv.add-environment = (
+    "ARGUS_ROOT" => "__ARGUS_ROOT__",
+    "ARGUS_HOME" => "__ARGUS_HOME__"
+)
+
+setenv.add-response-header = (
+    "Content-Security-Policy" => "default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; object-src 'none'; frame-ancestors 'none'; base-uri 'none'",
+    "X-Frame-Options" => "DENY",
+    "X-Content-Type-Options" => "nosniff",
+    "Referrer-Policy" => "no-referrer"
+)
+
+url.rewrite-once = (
+    "^/api(/.*)$" => "/cgi-bin/api.cgi$1",
+    "^/lab/?$" => "/lab.html"
+)
+
+$HTTP["url"] =~ "^/cgi-bin/api\.cgi" {
+    cgi.assign = ( ".cgi" => "/usr/bin/env" )
+}

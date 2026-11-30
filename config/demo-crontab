@@ -1,0 +1,4 @@
+# ARGUS inert scheduled-task examples (not installed in system cron)
+# m h dom mon dow user command
+15 2 * * * lab-admin /usr/local/bin/demo-log-rotate --dry-run
+0 4 * * 0 deploy-demo /usr/local/bin/demo-health-report --local

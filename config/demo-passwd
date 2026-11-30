@@ -1,0 +1,5 @@
+# ARGUS fictional user accounts (inert demonstration data only)
+lab-admin:x:2000:2000:Lab Administrator:/home/lab-admin:/bin/bash
+alice:x:2001:2001:Alice Reviewer:/home/alice:/bin/bash
+bob:x:2002:2002:Bob Analyst:/home/bob:/bin/bash
+deploy-demo:x:2003:2003:Demo Deploy Service:/home/deploy-demo:/usr/sbin/nologin

@@ -1,0 +1,2 @@
+{"offset_ms":1000,"sensor":"journal","host":"kali-lab","event_type":"service_state","source_ip":"","username":"","source_key":"ns-1","message":"Started OpenBSD Secure Shell server."}
+{"offset_ms":5000,"sensor":"journal","host":"kali-lab","event_type":"auth_success","source_ip":"192.0.2.50","username":"granth","source_key":"ns-2","message":"Accepted publickey for granth from 192.0.2.50 port 50000 ssh2"}

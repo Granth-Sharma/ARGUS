@@ -1,0 +1,5 @@
+# ARGUS fictional group membership (inert demonstration data only)
+lab-admins:x:2000:lab-admin
+lab-reviewers:x:2001:alice,bob
+lab-operators:x:2002:alice
+deploy-svc:x:2003:deploy-demo

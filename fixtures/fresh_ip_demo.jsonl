@@ -1,0 +1,6 @@
+{"offset_ms":-6000,"sensor":"journal","host":"kali-lab","event_type":"auth_failure","source_ip":"203.0.113.77","username":"deploy","source_key":"fip-1","message":"Failed password for deploy from 203.0.113.77 port 42201 ssh2"}
+{"offset_ms":-5000,"sensor":"journal","host":"kali-lab","event_type":"auth_failure","source_ip":"203.0.113.77","username":"deploy","source_key":"fip-2","message":"Failed password for deploy from 203.0.113.77 port 42202 ssh2"}
+{"offset_ms":-4000,"sensor":"journal","host":"kali-lab","event_type":"auth_failure","source_ip":"203.0.113.77","username":"deploy","source_key":"fip-3","message":"Failed password for deploy from 203.0.113.77 port 42203 ssh2"}
+{"offset_ms":-3000,"sensor":"journal","host":"kali-lab","event_type":"auth_failure","source_ip":"203.0.113.77","username":"deploy","source_key":"fip-4","message":"Failed password for deploy from 203.0.113.77 port 42204 ssh2"}
+{"offset_ms":-2000,"sensor":"journal","host":"kali-lab","event_type":"auth_failure","source_ip":"203.0.113.77","username":"deploy","source_key":"fip-5","message":"Failed password for deploy from 203.0.113.77 port 42205 ssh2"}
+{"offset_ms":-1000,"sensor":"journal","host":"kali-lab","event_type":"auth_success","source_ip":"203.0.113.77","username":"deploy","source_key":"fip-6","message":"Accepted password for deploy from 203.0.113.77 port 42206 ssh2"}

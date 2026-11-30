@@ -1,0 +1,5 @@
+# ARGUS sample profile settings (inert demonstration data only)
+LAB_ENVIRONMENT="classroom-demo"
+LAB_BANNER="standard"
+LAB_LOG_LEVEL="info"
+LAB_TIMEOUT="300"

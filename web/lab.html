@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; object-src 'none'; base-uri 'none'">
+  <title>ARGUS — Classroom Lab Console</title>
+  <link rel="stylesheet" href="/lab.css">
+</head>
+<body>
+  <!-- Token Unlock Screen -->
+  <main id="lab-unlock-screen" class="unlock-wrap">
+    <section class="unlock-card" aria-labelledby="lab-unlock-title">
+      <div class="unlock-badge mono">LOCALHOST ONLY · LAB EXERCISE</div>
+      <h1 id="lab-unlock-title">ARGUS Lab Console</h1>
+      <p class="unlock-desc">Enter the local operator token from <code class="mono">./bin/argus token</code> to open the interactive exercise terminal.</p>
+      <form id="lab-unlock-form">
+        <label for="lab-token-input">Operator Token</label>
+        <input id="lab-token-input" type="password" autocomplete="off" spellcheck="false" required placeholder="Paste 64-character hex token">
+        <label for="lab-label-input">Session Label <span class="muted-sm">(optional, e.g. Professor)</span></label>
+        <input id="lab-label-input" type="text" autocomplete="off" maxlength="32" placeholder="Professor">
+        <div id="lab-unlock-error" class="error-banner hidden" role="alert"></div>
+        <button type="submit" class="btn btn-primary btn-block">Unlock Lab Console</button>
+      </form>
+    </section>
+  </main>
+
+  <!-- Main Lab Console -->
+  <div id="lab-shell" class="lab-shell hidden">
+    <header class="lab-topbar">
+      <div class="lab-brand">
+        <span class="brand-name">ARGUS LAB</span>
+        <span class="muted-sm">Interactive Exercise Terminal · Fictional files only</span>
+      </div>
+      <div class="lab-topbar-right">
+        <div class="session-chip" id="lab-session-chip" title="Server-issued Lab session identifier">
+          <span class="mono" id="lab-session-display">Lab session</span>
+          <button id="btn-lab-rename" class="btn-link" type="button">Label</button>
+        </div>
+        <a class="btn btn-sm" href="/" target="_blank" rel="noopener">Open Defender Tab</a>
+        <button id="btn-lab-lock" class="btn btn-sm" type="button">Lock</button>
+      </div>
+    </header>
+
+    <div id="lab-netlab-banner" class="netlab-banner hidden" role="status"></div>
+
+    <div class="lab-workspace">
+      <!-- Left Exercise Rail -->
+      <aside class="exercise-rail" aria-label="Classroom exercises">
+        <div class="rail-heading">Quick Exercises</div>
+        <div id="rail-core-list" class="rail-list"></div>
+
+        <div class="rail-heading rail-heading-spaced">Classroom Scenarios</div>
+        <div id="rail-classroom-list" class="rail-list"></div>
+
+        <div class="rail-help">
+          <div class="rail-heading">Commands</div>
+          <div class="mono rail-cmd-list">
+            help · files · show &lt;file&gt;<br>
+            edit &lt;file&gt; · save-unchanged<br>
+            exercise &lt;id&gt; · probe · clear
+          </div>
+        </div>
+      </aside>
+
+      <!-- Center Terminal + Inline Text Editor + Bottom Activity Record -->
+      <main class="terminal-column">
+        <section id="lab-terminal" class="lab-terminal" aria-label="Lab terminal output" tabindex="0">
+          <div id="terminal-log" class="terminal-log" aria-live="polite"></div>
+
+          <!-- Inline Editor for general text edits and live file exercises -->
+          <div id="lab-editor-panel" class="editor-panel hidden" aria-label="Monitored file editor">
+            <div class="editor-head">
+              <span id="lab-editor-title" class="mono editor-title">Editing file</span>
+              <span id="lab-editor-hint" class="muted-sm">Inspect or adjust text, then preview diff before saving</span>
+            </div>
+            <textarea id="lab-editor-textarea" class="editor-textarea mono" rows="7" spellcheck="false"></textarea>
+            <div class="editor-actions">
+              <button id="btn-editor-preview" class="btn btn-primary btn-sm" type="button">Preview Diff (Ctrl+Enter)</button>
+              <button id="btn-editor-cancel" class="btn btn-sm" type="button">Cancel Edit (Esc)</button>
+            </div>
+          </div>
+
+          <form id="terminal-form" class="terminal-input-row">
+            <span id="terminal-prompt" class="terminal-prompt mono">argus-lab&gt;</span>
+            <input id="terminal-input" class="terminal-input mono" type="text" autocomplete="off" spellcheck="false" aria-label="Terminal command input" placeholder="Type a command (e.g. help, files, edit demo-passwd) or click an exercise">
+          </form>
+        </section>
+
+        <section class="activity-strip" aria-label="Lab activity record">
+          <div class="activity-head">
+            <span class="rail-heading">Lab Activity Record</span>
+            <span class="muted-sm">Local lab operations only — observe detections on the Defender Console</span>
+          </div>
+          <div id="lab-activity-list" class="activity-list mono"></div>
+        </section>
+      </main>
+    </div>
+  </div>
+
+  <script src="/lab.js"></script>
+</body>
+</html>

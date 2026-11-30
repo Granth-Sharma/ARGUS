@@ -1,0 +1,5 @@
+# ARGUS inert account lock states (no real hashes or passwords)
+lab-admin:!:19800:0:99999:7:::
+alice:!:19800:0:99999:7:::
+bob:!:19800:0:99999:7:::
+deploy-demo:*:19800:0:99999:7:::

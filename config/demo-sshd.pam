@@ -1,0 +1,6 @@
+# ARGUS sample authentication policy (inert demonstration data only)
+auth required pam_nologin.so
+auth include common-auth
+account required pam_limits.so
+session required pam_unix.so
+password include common-password

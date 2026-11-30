@@ -1,0 +1,4 @@
+{"offset_ms":1000,"sensor":"journal","host":"kali-lab","event_type":"auth_failure","source_ip":"203.0.113.10","username":"root","source_key":"f4-1","message":"Failed password for root from 203.0.113.10 port 40001 ssh2"}
+{"offset_ms":2000,"sensor":"journal","host":"kali-lab","event_type":"auth_failure","source_ip":"203.0.113.10","username":"root","source_key":"f4-2","message":"Failed password for root from 203.0.113.10 port 40002 ssh2"}
+{"offset_ms":3000,"sensor":"journal","host":"kali-lab","event_type":"auth_failure","source_ip":"203.0.113.10","username":"root","source_key":"f4-3","message":"Failed password for root from 203.0.113.10 port 40003 ssh2"}
+{"offset_ms":4000,"sensor":"journal","host":"kali-lab","event_type":"auth_failure","source_ip":"203.0.113.10","username":"root","source_key":"f4-4","message":"Failed password for root from 203.0.113.10 port 40004 ssh2"}

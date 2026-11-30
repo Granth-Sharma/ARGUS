@@ -1,0 +1,4 @@
+{"offset_ms":1000,"sensor":"journal","host":"kali-lab","event_type":"auth_failure","source_ip":"203.0.113.14","username":"root","source_key":"d3-1","message":"Failed password for root from 203.0.113.14 port 40401 ssh2"}
+{"offset_ms":2000,"sensor":"journal","host":"kali-lab","event_type":"auth_failure","source_ip":"203.0.113.14","username":"admin","source_key":"d3-2","message":"Failed password for invalid user admin from 203.0.113.14 port 40402 ssh2"}
+{"offset_ms":3000,"sensor":"journal","host":"kali-lab","event_type":"auth_failure","source_ip":"203.0.113.14","username":"oracle","source_key":"d3-3","message":"Failed password for invalid user oracle from 203.0.113.14 port 40403 ssh2"}
+{"offset_ms":6000,"sensor":"decoy","host":"kali-lab","event_type":"decoy_connection","source_ip":"203.0.113.14","username":"","source_key":"d3-4","message":"SSH decoy connection on 192.0.2.10:2222"}

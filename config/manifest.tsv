@@ -1,0 +1,12 @@
+demo-app.conf	demo-app.conf	Application settings
+demo-sshd.conf	demo-sshd.conf	SSH service settings
+demo-passwd	demo-passwd	Fictional user accounts
+demo-group	demo-group	Fictional group membership
+demo-shadow	demo-shadow	Account lock states (inert placeholders)
+demo-sudoers	demo-sudoers	Fictional privilege policy
+demo-profile	demo-profile	Sample profile settings
+demo-hosts	demo-hosts	Fictional hostname mappings
+demo-sshd.pam	demo-sshd.pam	Sample authentication policy
+demo-crontab	demo-crontab	Inert scheduled-task examples
+demo-app.service	demo-app.service	Fictional service definition
+demo-authorized_keys	demo-authorized_keys	Nonfunctional trusted-key placeholders

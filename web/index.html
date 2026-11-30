@@ -1,0 +1,300 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; object-src 'none'; base-uri 'none'">
+  <title>ARGUS — Local Security Console</title>
+  <link rel="stylesheet" href="/app.css">
+</head>
+<body>
+  <!-- Token Unlock Screen -->
+  <main id="unlock-screen" class="unlock-wrap">
+    <section class="unlock-card" aria-labelledby="unlock-title">
+      <div class="unlock-badge mono">LOCALHOST ONLY · 127.0.0.1</div>
+      <div class="brand-row">
+        <svg class="brand-icon" viewBox="0 0 24 24" width="26" height="26" aria-hidden="true">
+          <path fill="none" stroke="currentColor" stroke-width="1.8" d="M12 2.5L4.5 5.5v5.8c0 4.9 3.2 9.4 7.5 10.7 4.3-1.3 7.5-5.8 7.5-10.7V5.5L12 2.5z"/>
+          <circle fill="currentColor" cx="12" cy="11.5" r="2.2"/>
+        </svg>
+        <div>
+          <h1 id="unlock-title">ARGUS Security Console</h1>
+          <div class="muted-sm">Automated Real-time Guard for Unix Systems</div>
+        </div>
+      </div>
+      <p class="unlock-desc">Enter the local operator token from <code class="mono">./bin/argus token</code>. Kept in page memory only and cleared on reload.</p>
+      <form id="unlock-form">
+        <label for="token-input">Operator Token</label>
+        <input id="token-input" type="password" autocomplete="off" spellcheck="false" required placeholder="Paste 64-character hex token">
+        <label for="defender-label-input">Session Label <span class="muted-sm">(optional, e.g. Teammate)</span></label>
+        <input id="defender-label-input" type="text" autocomplete="off" maxlength="32" placeholder="Teammate">
+        <div id="unlock-error" class="error-banner hidden" role="alert"></div>
+        <button type="submit" class="btn btn-primary btn-block">Unlock Console</button>
+      </form>
+    </section>
+  </main>
+
+  <!-- Main Console -->
+  <div id="app-shell" class="app-shell hidden">
+    <header class="topbar">
+      <div class="topbar-left">
+        <div class="brand-compact" title="ARGUS Local Security Console">
+          <svg class="brand-icon" viewBox="0 0 24 24" width="18" height="18" aria-hidden="true">
+            <path fill="none" stroke="currentColor" stroke-width="2" d="M12 2.5L4.5 5.5v5.8c0 4.9 3.2 9.4 7.5 10.7 4.3-1.3 7.5-5.8 7.5-10.7V5.5L12 2.5z"/>
+            <circle fill="currentColor" cx="12" cy="11.5" r="2"/>
+          </svg>
+          <span class="brand-name">ARGUS</span>
+        </div>
+
+        <nav class="nav-tabs" aria-label="Primary destinations">
+          <button class="nav-tab active" data-view="incidents" title="Shortcut: 1">
+            <span>Incidents</span>
+            <span id="nav-badge-incidents" class="nav-alert-dot hidden" aria-label="New incidents"></span>
+            <kbd>1</kbd>
+          </button>
+          <button class="nav-tab" data-view="events" title="Shortcut: 2">
+            <span>Events</span>
+            <kbd>2</kbd>
+          </button>
+          <button class="nav-tab" data-view="files" title="Shortcut: 3">
+            <span>File Integrity</span>
+            <span id="nav-badge-files" class="nav-alert-dot hidden" aria-label="Modified files"></span>
+            <kbd>3</kbd>
+          </button>
+          <button class="nav-tab" data-view="audit" title="Shortcut: 4">
+            <span>Audit Log</span>
+            <kbd>4</kbd>
+          </button>
+        </nav>
+      </div>
+
+      <div class="topbar-right">
+        <div class="sensor-wrap">
+          <button id="sensor-summary-btn" class="sensor-summary-pill" type="button" aria-expanded="false" aria-controls="sensor-popover">
+            <span id="sensor-summary-dot" class="dot dot-muted"></span>
+            <span id="sensor-summary-text">Sensors</span>
+          </button>
+          <div id="sensor-popover" class="sensor-popover hidden" role="dialog" aria-label="Current sensor health">
+            <div class="sensor-popover-title">Current Host Sensor Health</div>
+            <div id="sensor-popover-list"></div>
+          </div>
+        </div>
+
+        <div class="control-group">
+          <label class="inline-label" for="global-run-select">Viewing</label>
+          <select id="global-run-select" class="select-sm"></select>
+        </div>
+
+        <div class="control-group replay-box">
+          <label class="inline-label" for="replay-fixture-select">Replay</label>
+          <select id="replay-fixture-select" class="select-sm" aria-label="Replay fixture"></select>
+          <button id="btn-run-replay" class="btn btn-sm btn-accent" type="button">Run</button>
+        </div>
+
+        <label class="toggle-chip" title="Automatic containment for fresh high-confidence live lab incidents">
+          <input id="auto-mode-toggle" type="checkbox">
+          <span>Auto Block</span>
+        </label>
+
+        <span id="refresh-status" class="mono muted-sm sync-pill" aria-live="polite">Idle</span>
+        <span id="defender-session-pill" class="mono muted-sm sync-pill hidden" title="Server-issued Defender session"></span>
+        <a class="btn btn-sm" href="/lab.html" target="_blank" rel="noopener" title="Open Classroom Lab Console in a new tab">Lab</a>
+        <button id="btn-lock-console" class="btn btn-sm" type="button" title="Clear token from memory and lock console">Lock</button>
+      </div>
+    </header>
+
+    <div id="global-banner" class="error-banner hidden" role="alert"></div>
+
+    <!-- View 1: Incidents -->
+    <section id="view-incidents" class="view-panel">
+      <div class="incidents-mode-bar">
+        <span class="muted-sm">Workspace layout:</span>
+        <div class="btn-group" role="group" aria-label="Incidents workspace layout">
+          <button id="btn-layout-split" class="btn btn-sm btn-primary" type="button">Split (Incidents + Live Activity)</button>
+          <button id="btn-layout-detail" class="btn btn-sm" type="button">Incident Detail</button>
+          <button id="btn-layout-activity" class="btn btn-sm" type="button">Live Console Activity</button>
+        </div>
+      </div>
+
+      <div class="split-layout layout-split" id="incidents-split">
+        <aside class="queue-pane">
+          <div class="pane-head">
+            <span class="pane-title">Incidents</span>
+            <span class="muted-sm mono">↑/↓ select</span>
+          </div>
+          <div class="filter-row">
+            <select id="inc-filter-sev" class="select-sm" aria-label="Filter by severity">
+              <option value="">All severities</option>
+              <option value="critical">Critical</option>
+              <option value="high">High</option>
+              <option value="medium">Medium</option>
+              <option value="low">Low</option>
+            </select>
+            <select id="inc-filter-status" class="select-sm" aria-label="Filter by status">
+              <option value="">All statuses</option>
+              <option value="Open">Open</option>
+              <option value="Investigating">Investigating</option>
+              <option value="Closed">Closed</option>
+            </select>
+          </div>
+          <div id="incident-queue" class="queue-list" role="listbox" aria-label="Incident queue" tabindex="0"></div>
+        </aside>
+
+        <section class="detail-pane" id="incident-detail" aria-live="polite">
+          <div class="empty-state">Select an incident from the queue to inspect its timeline, risk score, and response actions.</div>
+        </section>
+
+        <aside class="activity-pane" id="live-activity-pane" aria-label="Live Console Activity">
+          <div class="pane-head">
+            <span class="pane-title">Live Console Activity</span>
+            <span id="act-last-updated" class="mono muted-sm">Waiting…</span>
+          </div>
+          <div class="act-controls">
+            <div class="act-scope-tabs" role="tablist" aria-label="Console activity scope">
+              <button id="btn-act-scope-all" class="btn btn-sm btn-primary" type="button" role="tab" aria-selected="true">All console activity</button>
+              <button id="btn-act-scope-inc" class="btn btn-sm" type="button" role="tab" aria-selected="false">This incident</button>
+            </div>
+            <button id="btn-act-pause" class="btn btn-sm" type="button">Pause</button>
+          </div>
+          <div class="filter-row">
+            <input id="act-filter-actor" class="input-sm act-input" type="text" placeholder="Filter actor / session" aria-label="Filter activity by actor or session">
+            <select id="act-filter-sev" class="select-sm" aria-label="Filter activity by severity">
+              <option value="">All severities</option>
+              <option value="info">Info</option>
+              <option value="suspicious">Suspicious</option>
+              <option value="dangerous">Dangerous</option>
+            </select>
+          </div>
+          <div id="activity-feed" class="activity-feed" aria-live="polite"></div>
+        </aside>
+      </div>
+    </section>
+
+    <!-- View 2: Events -->
+    <section id="view-events" class="view-panel hidden">
+      <div class="toolbar">
+        <select id="evt-filter-sensor" class="select-sm" aria-label="Filter by sensor">
+          <option value="">All sensors</option>
+          <option value="journal">journal</option>
+          <option value="file_watcher">file_watcher</option>
+          <option value="decoy">decoy</option>
+        </select>
+        <select id="evt-filter-type" class="select-sm" aria-label="Filter by event type">
+          <option value="">All types</option>
+          <option value="auth_failure">auth_failure</option>
+          <option value="auth_success">auth_success</option>
+          <option value="decoy_connection">decoy_connection</option>
+          <option value="service_state">service_state</option>
+          <option value="file_modified">file_modified</option>
+          <option value="file_deleted">file_deleted</option>
+        </select>
+        <input id="evt-filter-user" class="input-sm" type="text" placeholder="Username">
+        <input id="evt-filter-ip" class="input-sm" type="text" placeholder="Source IP">
+        <button id="evt-filter-apply" class="btn btn-sm btn-accent" type="button">Apply Filters</button>
+        <button id="evt-filter-reset" class="btn btn-sm" type="button">Reset</button>
+      </div>
+
+      <div id="events-hist-card" class="hist-card">
+        <div class="hist-head">
+          <div>
+            <span class="pane-title">Event Activity</span>
+            <span id="hist-scope-note" class="muted-sm"></span>
+          </div>
+          <div id="hist-selection-bar" class="hidden">
+            <span id="hist-selection-label" class="mono muted-sm"></span>
+            <button id="btn-clear-time-filter" class="btn btn-sm" type="button">Clear time filter</button>
+          </div>
+        </div>
+        <div id="events-histogram"></div>
+      </div>
+
+      <div class="table-wrap">
+        <table class="data-table">
+          <thead>
+            <tr>
+              <th>Time (UTC)</th>
+              <th>Source</th>
+              <th>Sensor</th>
+              <th>Type</th>
+              <th>Host</th>
+              <th>Source IP</th>
+              <th>User / File</th>
+              <th>Evidence Excerpt</th>
+              <th>Incident</th>
+            </tr>
+          </thead>
+          <tbody id="events-tbody"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- View 3: File Integrity -->
+    <section id="view-files" class="view-panel hidden">
+      <div id="files-scope-banner" class="scope-banner scope-info"></div>
+
+      <!-- Add File Import Panel -->
+      <div id="add-file-panel" class="add-file-panel hidden" role="dialog" aria-label="Add monitored text file">
+        <div class="add-file-head">
+          <strong>Add Monitored Text File</strong>
+          <button id="btn-add-file-cancel" class="btn btn-sm" type="button">Cancel</button>
+        </div>
+        <p class="muted-sm">Select a small local plain-text file (up to 16 KiB). ARGUS imports a copy into <code class="mono">~/argus-lab/monitored/</code> and pins its starting contents as the trusted baseline.</p>
+        <div id="add-file-error" class="error-banner hidden" role="alert"></div>
+        <form id="add-file-form" class="add-file-form">
+          <div class="add-file-grid">
+            <div>
+              <label for="add-file-picker">Local Text File</label>
+              <input id="add-file-picker" type="file" accept=".txt,.conf,.cfg,.ini,.log,.sh,.service,.env,.json,.yaml,.yml,.tsv,.csv,.md,text/*" required>
+            </div>
+            <div>
+              <label for="add-file-id">Managed File Name (ID)</label>
+              <input id="add-file-id" class="input-sm mono" type="text" required maxlength="64" placeholder="e.g. demo-notes.conf">
+            </div>
+            <div>
+              <label for="add-file-display">Display Name</label>
+              <input id="add-file-display" class="input-sm" type="text" required maxlength="80" placeholder="e.g. Classroom Policy Notes">
+            </div>
+            <div>
+              <label for="add-file-purpose">Purpose</label>
+              <input id="add-file-purpose" class="input-sm" type="text" required maxlength="200" placeholder="e.g. Sample configuration monitored during lab">
+            </div>
+          </div>
+          <label for="add-file-preview">Starting Baseline Preview <span id="add-file-size" class="mono muted-sm"></span></label>
+          <textarea id="add-file-preview" class="add-file-preview mono" rows="4" readonly placeholder="Select a local text file to preview its starting contents..."></textarea>
+          <label class="toggle-chip add-confirm-row">
+            <input id="add-file-confirm" type="checkbox" required>
+            <span>I confirm these starting contents are the trusted baseline for ARGUS monitoring.</span>
+          </label>
+          <div class="action-bar">
+            <button id="btn-add-file-submit" class="btn btn-primary" type="submit">Import &amp; Pin Baseline</button>
+          </div>
+        </form>
+      </div>
+
+      <div class="files-split">
+        <aside class="files-list-pane">
+          <div class="pane-head">
+            <span id="files-pane-title" class="pane-title">Monitored Files</span>
+            <div class="files-head-actions">
+              <span id="files-changed-count" class="muted-sm mono">0 changed</span>
+              <button id="btn-add-file" class="btn btn-sm btn-accent" type="button">+ Add File</button>
+            </div>
+          </div>
+          <div id="files-list" class="files-list" role="listbox" aria-label="Monitored files"></div>
+        </aside>
+        <section id="file-detail-pane" class="file-detail-pane" aria-live="polite">
+          <div class="empty-state">Select a monitored file to inspect its path, hashes, and diff.</div>
+        </section>
+      </div>
+    </section>
+
+    <!-- View 4: Audit Log -->
+    <section id="view-audit" class="view-panel hidden">
+      <div id="audit-scope-banner" class="scope-banner scope-info"></div>
+      <div id="audit-feed" class="audit-feed"></div>
+    </section>
+  </div>
+
+  <script src="/app.js"></script>
+</body>
+</html>

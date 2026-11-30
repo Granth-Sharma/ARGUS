@@ -1,0 +1,5 @@
+# ARGUS fictional privilege policy (inert demonstration data only)
+Defaults env_reset
+Defaults secure_path="/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin"
+lab-admin ALL=(ALL:ALL) ALL
+%lab-reviewers ALL=(ALL) NOPASSWD: /usr/bin/argus-status-check

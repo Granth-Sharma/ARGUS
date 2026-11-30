@@ -1,0 +1,211 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+ARGUS_ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
+export ARGUS_ROOT
+
+source "${ARGUS_ROOT}/lib/common.sh"
+source "${ARGUS_ROOT}/lib/json.sh"
+source "${ARGUS_ROOT}/lib/config.sh"
+source "${ARGUS_ROOT}/lib/db.sh"
+source "${ARGUS_ROOT}/lib/state.sh"
+source "${ARGUS_ROOT}/lib/normalize.sh"
+source "${ARGUS_ROOT}/lib/correlate.sh"
+source "${ARGUS_ROOT}/lib/replay.sh"
+
+# Load optional modules if present
+[[ -f "${ARGUS_ROOT}/lib/activity.sh" ]] && source "${ARGUS_ROOT}/lib/activity.sh"
+[[ -f "${ARGUS_ROOT}/lib/files.sh" ]] && source "${ARGUS_ROOT}/lib/files.sh"
+[[ -f "${ARGUS_ROOT}/lib/actions.sh" ]] && source "${ARGUS_ROOT}/lib/actions.sh"
+
+usage() {
+    cat <<'EOF'
+ARGUS - Automated Real-time Guard for Unix Systems
+Usage: argus <command> [args]
+
+Commands:
+  doctor                 Check prerequisites (read-only)
+  init                   Initialize private ~/argus-lab/ state and baselines
+  start                  Start web console and available live sensors
+  status                 Show process, sensor, and incident status
+  stop                   Stop ARGUS processes cleanly (preserves all records)
+  replay <fixture>       Run a bundled replay fixture through the pipeline
+  token                  Print the local dashboard operator token
+  demo touch-file        Modify demo-app.conf to trigger file integrity detection
+  demo probe             Make one benign connection to the SSH decoy listener
+  demo exercise manual   Run isolated mixed-evidence exercise (manual block)
+  demo exercise auto     Run isolated mixed-evidence exercise (auto block)
+  netlab start           Start the rootless network namespace + decoy
+  netlab stop            Stop the rootless network namespace + decoy
+  test                   Run the isolated acceptance test suite
+EOF
+}
+
+cmd_doctor() {
+    local core_ok=1 live_file_ok=1 web_ok=1 net_ok=1
+    printf 'ARGUS Doctor (read-only prerequisite check)\n'
+    printf '==========================================\n'
+
+    # Core
+    printf '\n[Core]\n'
+    local b
+    for b in bash sqlite3 sha256sum diff flock od; do
+        if command -v "$b" >/dev/null 2>&1; then
+            printf '  [OK]   %s (%s)\n' "$b" "$(command -v "$b")"
+        else
+            printf '  [MISS] %s\n' "$b"
+            core_ok=0
+        fi
+    done
+    if command -v jq >/dev/null 2>&1; then
+        printf '  [OK]   jq (%s)\n' "$(command -v jq)"
+    else
+        printf '  [WARN] jq not installed (JSON fallback active; install: sudo apt install jq)\n'
+    fi
+    if config_load "${ARGUS_ROOT}/config/argus.conf"; then
+        printf '  [OK]   config/argus.conf valid (rule_version=%s)\n' "${ARGUS_CFG[rule_version]}"
+    else
+        printf '  [FAIL] config/argus.conf invalid\n'
+        core_ok=0
+    fi
+
+    # Live-file
+    printf '\n[Live File Monitoring]\n'
+    if command -v inotifywait >/dev/null 2>&1; then
+        printf '  [OK]   inotifywait (%s)\n' "$(command -v inotifywait)"
+    else
+        printf '  [MISS] inotifywait (install: sudo apt install inotify-tools)\n'
+        live_file_ok=0
+    fi
+
+    # Journal
+    printf '\n[Journal Collection]\n'
+    if command -v journalctl >/dev/null 2>&1; then
+        if journalctl -n 1 >/dev/null 2>&1; then
+            printf '  [OK]   journalctl readable\n'
+        else
+            printf '  [WARN] journalctl present but unreadable (permission denied for current user)\n'
+        fi
+    else
+        printf '  [WARN] journalctl not found (live journal collection unavailable; replay works)\n'
+    fi
+
+    # Web
+    printf '\n[Local Web Console]\n'
+    if PATH="$PATH:/usr/sbin:/sbin" command -v lighttpd >/dev/null 2>&1; then
+        printf '  [OK]   lighttpd (%s)\n' "$(PATH="$PATH:/usr/sbin:/sbin" command -v lighttpd)"
+    else
+        printf '  [MISS] lighttpd (install: sudo apt install lighttpd)\n'
+        web_ok=0
+    fi
+
+    # Network Lab (rootless unshare + ip + nft + socat)
+    printf '\n[Isolated Network Lab & Containment]\n'
+    for b in unshare ip nft socat; do
+        if PATH="$PATH:/usr/sbin:/sbin" command -v "$b" >/dev/null 2>&1; then
+            printf '  [OK]   %s (%s)\n' "$b" "$(PATH="$PATH:/usr/sbin:/sbin" command -v "$b")"
+        else
+            printf '  [MISS] %s\n' "$b"
+            net_ok=0
+        fi
+    done
+    local ns_err
+    if ns_err=$(unshare -U -n -r /bin/true 2>&1); then
+        printf '  [OK]   rootless user+net namespace supported\n'
+    else
+        printf '  [UNAVAIL] rootless user+net namespace: %s\n' "$ns_err"
+        net_ok=0
+    fi
+
+    printf '\nSummary: core=%s live_file=%s web=%s netlab=%s\n' \
+        "$( ((core_ok)) && echo OK || echo MISSING )" \
+        "$( ((live_file_ok)) && echo OK || echo MISSING )" \
+        "$( ((web_ok)) && echo OK || echo MISSING )" \
+        "$( ((net_ok)) && echo OK || echo UNAVAILABLE )"
+    (( core_ok == 1 ))
+}
+
+cmd_init() {
+    config_load "${ARGUS_ROOT}/config/argus.conf"
+    state_init
+    printf 'ARGUS initialized at %s\n' "$ARGUS_HOME"
+    printf 'Monitored files (%d): %s\n' "${#ARGUS_MANAGED_FILES[@]}" "${ARGUS_MANAGED_FILES[*]}"
+}
+
+cmd_token() {
+    if [[ ! -f "$ARGUS_TOKEN_FILE" || -L "$ARGUS_TOKEN_FILE" ]]; then
+        printf 'Token not initialized. Run: argus init\n' >&2
+        return 1
+    fi
+    cat "$ARGUS_TOKEN_FILE"
+}
+
+cmd_replay() {
+    local fixture="${1:-}"
+    if [[ -z "$fixture" ]]; then
+        printf 'Available fixtures:\n'
+        replay_list_fixtures
+        return 1
+    fi
+    config_load "${ARGUS_ROOT}/config/argus.conf"
+    state_init >/dev/null
+    local run_id
+    run_id=$(replay_run_fixture "$fixture")
+    printf 'Replay completed: run_id=%s fixture=%s\n' "$run_id" "$fixture"
+    db_query_tsv "SELECT incident_id, severity, risk_score, confidence_score, title FROM incidents WHERE run_id=$(db_hex "$run_id") ORDER BY risk_score DESC;" | \
+        while IFS=$'\t' read -r iid sev risk conf title; do
+            printf '  Incident %s [%s] risk=%s conf=%s : %s\n' "$iid" "$sev" "$risk" "$conf" "$title"
+        done
+}
+
+cmd_status() {
+    config_load "${ARGUS_ROOT}/config/argus.conf"
+    if [[ ! -f "$ARGUS_DB" ]]; then
+        printf 'ARGUS not initialized at %s\n' "$ARGUS_HOME"
+        return 1
+    fi
+    printf 'ARGUS Status (%s)\n' "$ARGUS_HOME"
+    local svc pid
+    for svc in lighttpd file_watcher journal_collector netlab_worker; do
+        if pid=$(argus_check_pidfile "${ARGUS_HOME}/run/${svc}.pid" 2>/dev/null); then
+            printf '  [UP]   %s (pid=%s)\n' "$svc" "$pid"
+        else
+            printf '  [DOWN] %s\n' "$svc"
+        fi
+    done
+    printf '\nOpen incidents:\n'
+    db_query_tsv "SELECT incident_id, mode, severity, risk_score, confidence_score, title FROM incidents WHERE analyst_status != 'Closed' ORDER BY risk_score DESC, last_seen_ms DESC LIMIT 10;" || true
+}
+
+main() {
+    if [[ "$EUID" -eq 0 ]]; then
+        printf 'Error: ARGUS host CLI refuses real-root (EUID 0) invocation.\n' >&2
+        exit 1
+    fi
+    local cmd="${1:-}"
+    shift || true
+    case "$cmd" in
+        doctor) cmd_doctor "$@" ;;
+        init) cmd_init "$@" ;;
+        token) cmd_token "$@" ;;
+        replay) cmd_replay "$@" ;;
+        status) cmd_status "$@" ;;
+        start|stop|demo|netlab|test)
+            if [[ -f "${ARGUS_ROOT}/lib/cli_runtime.sh" ]]; then
+                source "${ARGUS_ROOT}/lib/cli_runtime.sh"
+                "cmd_${cmd}" "$@"
+            else
+                printf 'Command "%s" not yet implemented in this milestone.\n' "$cmd" >&2
+                exit 1
+            fi
+            ;;
+        -h|--help|"") usage ;;
+        *)
+            printf 'Unknown command: %s\n' "$cmd" >&2
+            usage >&2
+            exit 1
+            ;;
+    esac
+}
+
+main "$@"
